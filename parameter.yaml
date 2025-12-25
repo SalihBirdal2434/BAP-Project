@@ -1,3 +1,24 @@
 weights: 'imagenet'
 include_top: False
 pooling: 'avg'
+
+models:
+  VGG16:
+    target_size: [224, 224]
+    input_shape: [224, 224, 3]
+
+  ResNet152V2:
+    target_size: [224, 224]
+    input_shape: [224, 224, 3]
+
+  Xception:
+    target_size: [299, 299]
+    input_shape: [299, 299, 3]
+
+  EfficientNetB4:
+    target_size: [380, 380]
+    input_shape: [380, 380, 3]
+
+  NASNetLarge:
+    target_size: [331, 331]
+    input_shape: [331, 331, 3]

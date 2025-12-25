@@ -7,119 +7,102 @@ from tqdm import tqdm
 
 
 class Feature_Extraction:
-    # Her modelin doğru input boyutu
-    MODEL_CONFIGS = {
-        "VGG16": {"size": (224, 224), "model_class": VGG16},
-        "ResNet152V2": {"size": (224, 224), "model_class": ResNet152V2},
-        "Xception": {"size": (299, 299), "model_class": Xception},
-        "EfficientNetB4": {"size": (380, 380), "model_class": EfficientNetB4},
-        "NASNetLarge": {"size": (331, 331), "model_class": NASNetLarge}
+    # Model sınıfları
+    MODELS = {
+        "VGG16": VGG16,
+        "ResNet152V2": ResNet152V2,
+        "Xception": Xception,
+        "EfficientNetB4": EfficientNetB4,
+        "NASNetLarge": NASNetLarge
     }
 
-    def __init__(self, param_file="parameter.yaml"):
-        self.params = self.load_parameter(param_file)
-
-    @staticmethod
-    def load_parameter(param_file):
-        """YAML parametrelerini yükle"""
-        try:
-            with open(param_file, 'r') as ymlfile:
-                return yaml.safe_load(ymlfile)
-        except FileNotFoundError:
-            print(f"⚠️ {param_file} bulunamadı, varsayılan parametreler kullanılıyor")
-            return {"include_top": False, "weights": "imagenet", "pooling": "avg"}
+    def __init__(self, yaml_file="parameter.yaml"):
+        with open(yaml_file, 'r') as f:
+            self.config = yaml.safe_load(f)
 
     def get_model(self, model_name):
-        """Tek bir model oluştur"""
-        if model_name not in self.MODEL_CONFIGS:
-            raise ValueError(f"Model {model_name} desteklenmiyor!")
+        """Model oluştur"""
+        model_config = self.config['models'][model_name]
 
-        config = self.MODEL_CONFIGS[model_name]
-        input_shape = config["size"] + (3,)
+        # Model parametreleri
+        params = {
+            'weights': self.config['weights'],
+            'include_top': self.config['include_top'],
+            'pooling': self.config['pooling'],
+            'input_shape': tuple(model_config['input_shape'])
+        }
 
-        # YAML'den gelen parametreleri kopyala
-        model_params = self.params.copy()
+        # Model oluştur
+        model_class = self.MODELS[model_name]
+        model = model_class(**params)
 
-        # input_shape varsa sil (her model için ayrı hesaplanacak)
-        model_params.pop('input_shape', None)
-
-        # Doğru input_shape ile model oluştur
-        model_params['input_shape'] = input_shape
-
-        model = config["model_class"](**model_params)
-        return model, config["size"]
+        return model, tuple(model_config['target_size'])
 
     def load_images(self, data_dir, target_size, batch_size=32):
-        """Görüntüleri batch batch yükle"""
+        """Görüntüleri yükle"""
         datagen = ImageDataGenerator(rescale=1. / 255)
 
         generator = datagen.flow_from_directory(
             data_dir,
             target_size=target_size,
             batch_size=batch_size,
-            class_mode='categorical',
             shuffle=False
         )
         return generator
 
-
-    def extract_features_batched(self, model, generator):
-        """Batch batch özellik çıkar (memory-efficient)"""
+    def extract_features(self, model, generator):
+        """Feature çıkar"""
         features_list = []
-
         steps = len(generator)
 
-        for i in tqdm(range(steps), desc="Feature extraction"):
+        for _ in tqdm(range(steps), desc="Özellik çıkarılıyor", unit="batch"):
             batch_images, _ = next(generator)
             batch_features = model.predict(batch_images, verbose=0)
             features_list.append(batch_features)
 
-        # Tüm batch'leri birleştir
-        features = np.vstack(features_list)
-        return features
+        return np.vstack(features_list)
 
     def save_features(self, features, labels, model_name, output_dir="extracted_features"):
-        """Özellikleri kaydet"""
+        """Kaydet"""
         os.makedirs(output_dir, exist_ok=True)
 
-        feature_path = os.path.join(output_dir, f"{model_name}_features.npy")
-        label_path = os.path.join(output_dir, f"{model_name}_labels.npy")
+        np.save(f"{output_dir}/{model_name}_features.npy", features)
+        np.save(f"{output_dir}/{model_name}_labels.npy", labels)
 
-        np.save(feature_path, features)
-        np.save(label_path, labels)
+        print(f" {model_name}: {features.shape}")
 
-        print(f"✅ {model_name}: {features.shape} → {feature_path}")
+    def run(self, data_dir="train", batch_size=16, output_dir="extracted_features"):
+        """Tüm modelleri çalıştır"""
+        print(f" Veri: {data_dir}\n")
 
-    def process_all_models(self, data_dir="train", batch_size=32, output_dir="extracted_features"):
-        """Tüm modeller için pipeline çalıştır"""
-        print(f"📂 Veri klasörü: {data_dir}\n")
+        for model_name in self.config['models'].keys():
+            print(f"\n{'=' * 50}")
+            print(f" {model_name}")
+            print(f"{'=' * 50}")
 
-        for model_name in self.MODEL_CONFIGS.keys():
-            print(f"\n{'=' * 60}")
-            print(f"🔄 {model_name} işleniyor...")
-            print(f"{'=' * 60}")
-
-            # Model ve doğru input size
+            # Model oluştur
             model, target_size = self.get_model(model_name)
-            print(f"📐 Input boyutu: {target_size}")
+            print(f" Boyut: {target_size}")
 
             # Görüntüleri yükle
             generator = self.load_images(data_dir, target_size, batch_size)
             labels = generator.classes
+            print(f" Görüntü sayısı: {len(labels)}")
 
-            print(f"Toplam görüntü: {len(labels)}, Sınıf sayısı: {len(generator.class_indices)}")
-            features = self.extract_features_batched(model, generator)
+            # Feature çıkar
+            features = self.extract_features(model, generator)
+
+            # Kaydet
             self.save_features(features, labels, model_name, output_dir)
 
-        print(f"\n{'=' * 60}")
-        print("🎉 Tüm modeller tamamlandı!")
-        print(f"{'=' * 60}")
+        print(f"\n{'=' * 50}")
+        print(" Tamamlandı!")
+        print(f"{'=' * 50}")
 
 
-# Kullanım
 if __name__ == "__main__":
-    fe = Feature_Extraction(param_file="parameter.yaml")
-    fe.process_all_models(
+    fe = Feature_Extraction()
+    fe.run(
         data_dir="train",
         batch_size=16,
         output_dir="extracted_features"

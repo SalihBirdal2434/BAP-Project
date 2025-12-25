@@ -62,6 +62,7 @@ class Feature_Extraction:
         )
         return generator
 
+
     def extract_features_batched(self, model, generator):
         """Batch batch özellik çıkar (memory-efficient)"""
         features_list = []

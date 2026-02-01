@@ -1,0 +1,172 @@
+# ===========================================
+# BAP-Project .gitignore
+# Sadece Python kodlarını commit etmek için
+# ===========================================
+
+# ----- Görüntü Dosyaları -----
+# PNG dosyaları
+*.png
+*.PNG
+
+# JPEG dosyaları
+*.jpg
+*.JPG
+*.jpeg
+*.JPEG
+
+# Diğer görüntü formatları
+*.gif
+*.GIF
+*.bmp
+*.BMP
+*.tiff
+*.TIFF
+*.tif
+*.TIF
+*.webp
+*.WEBP
+*.ico
+*.ICO
+*.svg
+*.SVG
+
+# ----- Video Dosyaları -----
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.wmv
+*.webm
+
+# ----- Veri Dosyaları -----
+# NumPy dosyaları (özellik dosyaları vb.)
+*.npy
+*.npz
+
+# HDF5 dosyaları
+*.h5
+*.hdf5
+
+# Pickle dosyaları
+*.pkl
+*.pickle
+
+# CSV ve Excel
+*.csv
+*.xlsx
+*.xls
+
+# ----- Model Dosyaları -----
+*.pth
+*.pt
+*.onnx
+*.weights
+*.ckpt
+*.pb
+*.tflite
+
+# ----- Python -----
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# pyenv
+.python-version
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# ----- IDE / Editör -----
+# PyCharm
+.idea/
+
+# VS Code
+.vscode/
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# ----- Sistem Dosyaları -----
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Linux
+*~
+
+# ----- Proje Spesifik -----
+# Çıkarılan özellikler klasörü (isteğe bağlı)
+# extracted_features/
+
+# Log dosyaları
+*.log
+logs/
+
+# Sonuç dosyaları (JSON raporları hariç tutulabilir)
+# classification_results.json
+
+# Geçici dosyalar
+*.tmp
+*.temp
+*.bak
